@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEON ARCHITECT — Q-Productivity</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00f3ff;
+            --primary-dark: #0066ff;
+            --secondary: #ff00ff;
+            --secondary-dark: #cc00cc;
+            --accent: #00ff9d;
+            --dark-bg: #0a0a1a;
+            --darker-bg: #050510;
+            --card-bg: rgba(10, 15, 30, 0.8);
+            --border: rgba(0, 243, 255, 0.3);
+            --text: #e0e0ff;
+            --text-dim: #a0a0c0;
+            --success: #00ff88;
+            --warning: #ffaa00;
+            --error: #ff5555;
+            --normal: #a0a0ff;
+            --rare: #00aaff;
+            --epic: #aa00ff;
+            --legendary: #ffaa00;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 102, 255, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 0, 255, 0.05) 0%, transparent 20%),
+                linear-gradient(to bottom, var(--darker-bg) 0%, var(--dark-bg) 100%);
+        }
+        
+        #game-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            min-height: 100vh;
+        }
+        
+        /* Header avec ressources et niveau */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 25px;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+        }
+        
+        .player-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .player-level {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .level-badge {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+            box-shadow: 0 0 10px var(--primary);
+        }
+        
+        .xp-bar {
+            width: 200px;
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--primary));
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        
+        .resources {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .resource-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .resource-item:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+        
+        .resource-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .wood { background-color: #8b4513; }
+        .stone { background-color: #808080; }
+        .ore { background-color: #4a4a4a; }
+        .herbs { background-color: #2e8b57; }
+        .leather { background-color: #8b7355; }
+        .planks { background-color: #deb887; }
+        .metal { background-color: #c0c0c0; }
+        .cloth { background-color: #f0e68c; }
+        .rope { background-color: #d2b48c; }
+        .coins { background-color: #ffd700; }
+        
+        /* Navigation par onglets */
+        .game-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 25px;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 8px;
+            border: 1px solid var(--border);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px 10px;
+            text-align: center;
+            background-color: transparent;
+            border: none;
+            color: var(--text-dim);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 500;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .tab:hover {
+            color: var(--text);
+            background-color: rgba(0, 243, 255, 0.1);
+        }
+        
+        .tab.active {
+            color: var(--primary);
+            background-color: rgba(0, 243, 255, 0.15);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+        }
+        
+        /* Contenu des onglets */
+        .tab-content {
+            display: none;
+            min-height: 500px;
+        }
+        
+        .tab-content.active {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        /* Zone de récolte */
+        .harvest-area {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+        }
+        
+        .harvest-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--primary);
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .resource-nodes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .resource-node {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .resource-node:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary);
+        }
+        
+        .resource-node:active {
+            transform: translateY(-2px);
+        }
+        
+        .node-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        
+        .node-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .node-count {
+            color: var(--text-dim);
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .harvest-button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .harvest-button:hover {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            box-shadow: 0 0 15px var(--primary);
+        }
+        
+        .harvest-button:disabled {
+            background: #555;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        
+        /* Zone de production */
+        .production-area {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+        }
+        
+        .crafting-recipes {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .recipe {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .recipe:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+        }
+        
+        .recipe-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+        
+        .recipe-cost {
+            font-size: 14px;
+            color: var(--text-dim);
+            margin-bottom: 15px;
+        }
+        
+        .recipe-cost span {
+            display: block;
+            margin-bottom: 3px;
+        }
+        
+        .craft-button {
+            width: 100%;
+            padding: 8px;
+            background: linear-gradient(135deg, var(--accent), #00cc7a);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .craft-button:hover:not(:disabled) {
+            box-shadow: 0 0 10px var(--accent);
+        }
+        
+        .craft-button:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+        
+        /* Arbre de technologies */
+        .tech-tree-area {
+            grid-column: 1 / -1;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .tech-tree {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+            position: relative;
+        }
+        
+        .tech-node {
+            background-color: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .tech-node.unlocked {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+        
+        .tech-node.available {
+            border-color: var(--accent);
+            cursor: pointer;
+        }
+        
+        .tech-node.available:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px var(--accent);
+        }
+        
+        .tech-node.locked {
+            border-color: #555;
+            opacity: 0.6;
+        }
+        
+        .tech-connections {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .tech-line {
+            stroke: rgba(0, 243, 255, 0.5);
+            stroke-width: 2;
+        }
+        
+        /* Zone quêtes */
+        .quests-area {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+        }
+        
+        .quests-list {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .quest {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .quest.completed {
+            border-left-color: var(--success);
+        }
+        
+        .quest-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+        
+        .quest-description {
+            font-size: 14px;
+            color: var(--text-dim);
+            margin-bottom: 10px;
+        }
+        
+        .quest-reward {
+            font-size: 14px;
+            color: var(--accent);
+        }
+        
+        /* Zone marché */
+        .market-area {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+        }
+        
+        .market-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .market-item {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .market-price {
+            color: var(--accent);
+            font-size: 18px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .market-trend {
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .trend-up {
+            color: var(--success);
+        }
+        
+        .trend-down {
+            color: var(--error);
+        }
+        
+        /* Journal de bord */
+        .log-area {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .log-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: var(--primary);
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .log-entries {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .log-entry {
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            font-size: 14px;
+            border-left: 3px solid var(--primary);
+        }
+        
+        .log-entry.success {
+            border-left-color: var(--success);
+        }
+        
+        .log-entry.warning {
+            border-left-color: var(--warning);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .tab-content.active {
+                grid-template-columns: 1fr;
+            }
+            
+            .resource-nodes {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .game-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .resources {
+                justify-content: center;
+            }
+            
+            .game-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                min-width: 120px;
+            }
+            
+            .resource-nodes {
+                grid-template-columns: 1fr;
+            }
+            
+            .crafting-recipes {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+        
+        /* Animations */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 5px var(--primary); }
+            50% { box-shadow: 0 0 20px var(--primary); }
+            100% { box-shadow: 0 0 5px var(--primary); }
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        /* Effets de particules */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        /* Barre de progression */
+        .progress-bar {
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+            max-width: 300px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            border-left-color: var(--success);
+        }
+        
+        .notification.warning {
+            border-left-color: var(--warning);
+        }
+        
+        .notification.error {
+            border-left-color: var(--error);
+        }
+        
+        /* Boutons généraux */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            box-shadow: 0 0 15px var(--primary);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary-dark), var(--secondary));
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 0 15px var(--secondary);
+        }
+        
+        /* Section travailleurs */
+        .workers-area {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+        }
+        
+        .workers-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .worker {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .worker:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+        }
+        
+        .worker-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+        
+        .worker-type {
+            font-size: 14px;
+            color: var(--text-dim);
+            margin-bottom: 10px;
+        }
+        
+        .worker-production {
+            font-size: 14px;
+            color: var(--success);
+        }
+        
+        /* Section améliorations */
+        .upgrades-area {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+        }
+        
+        .upgrades-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .upgrade {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .upgrade:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+        
+        .upgrade-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .upgrade-description {
+            font-size: 14px;
+            color: var(--text-dim);
+            margin-bottom: 15px;
+        }
+        
+        /* Section succès */
+        .achievements-area {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+        }
+        
+        .achievements-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .achievement {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .achievement.unlocked {
+            border-color: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+        }
+        
+        .achievement-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+        
+        .achievement-locked .achievement-name {
+            color: var(--text-dim);
+        }
+        
+        .achievement-description {
+            font-size: 14px;
+            color: var(--text-dim);
+            margin-bottom: 10px;
+        }
+        
+        .achievement-reward {
+            font-size: 14px;
+            color: var(--success);
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Particules en arrière-plan -->
+        <canvas id="particles"></canvas>
+        
+        <!-- En-tête du jeu avec ressources -->
+        <div class="game-header">
+            <div class="player-info">
+                <div class="player-level">
+                    <div class="level-badge">Niveau <span id="player-level">1</span></div>
+                    <div class="xp-bar">
+                        <div class="xp-fill" id="xp-fill" style="width: 0%;"></div>
+                    </div>
+                    <div id="xp-text">0/100 XP</div>
+                </div>
+                <div>Architecte Quantique</div>
+            </div>
+            
+            <div class="resources">
+                <div class="resource-item" id="wood-resource">
+                    <div class="resource-icon wood">W</div>
+                    <span id="wood-count">100</span>
+                </div>
+                <div class="resource-item" id="stone-resource">
+                    <div class="resource-icon stone">S</div>
+                    <span id="stone-count">50</span>
+                </div>
+                <div class="resource-item" id="ore-resource">
+                    <div class="resource-icon ore">O</div>
+                    <span id="ore-count">10</span>
+                </div>
+                <div class="resource-item" id="herbs-resource">
+                    <div class="resource-icon herbs">H</div>
+                    <span id="herbs-count">20</span>
+                </div>
+                <div class="resource-item" id="coins-resource">
+                    <div class="resource-icon coins">C</div>
+                    <span id="coins-count">150</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Onglets de navigation -->
+        <div class="game-tabs">
+            <button class="tab active" data-tab="harvest">Récolte</button>
+            <button class="tab" data-tab="production">Production</button>
+            <button class="tab" data-tab="tech-tree">Technologies</button>
+            <button class="tab" data-tab="workers">Travailleurs</button>
+            <button class="tab" data-tab="upgrades">Améliorations</button>
+            <button class="tab" data-tab="quests">Quêtes</button>
+            <button class="tab" data-tab="market">Marché</button>
+            <button class="tab" data-tab="achievements">Succès</button>
+        </div>
+        
+        <!-- Contenu des onglets -->
+        
+        <!-- Onglet Récolte -->
+        <div id="harvest-tab" class="tab-content active">
+            <div class="harvest-area">
+                <h2 class="harvest-title">Zone de Récolte</h2>
+                <div class="resource-nodes">
+                    <div class="resource-node float" data-resource="wood">
+                        <div class="node-icon">🌲</div>
+                        <div class="node-name">Forêt</div>
+                        <div class="node-count" id="wood-node-count">Arbres: 5/5</div>
+                        <button class="harvest-button" id="harvest-wood">Récolter du Bois</button>
+                    </div>
+                    <div class="resource-node float" data-resource="stone">
+                        <div class="node-icon">⛰️</div>
+                        <div class="node-name">Carrière</div>
+                        <div class="node-count" id="stone-node-count">Rochers: 5/5</div>
+                        <button class="harvest-button" id="harvest-stone">Récolter de la Pierre</button>
+                    </div>
+                    <div class="resource-node float" data-resource="ore">
+                        <div class="node-icon">⛏️</div>
+                        <div class="node-name">Mine</div>
+                        <div class="node-count" id="ore-node-count">Veines: 3/3</div>
+                        <button class="harvest-button" id="harvest-ore" disabled>Débloquer au niveau 3</button>
+                    </div>
+                    <div class="resource-node float" data-resource="herbs">
+                        <div class="node-icon">🌿</div>
+                        <div class="node-name">Jardin</div>
+                        <div class="node-count" id="herbs-node-count">Herbes: 4/4</div>
+                        <button class="harvest-button" id="harvest-herbs" disabled>Débloquer au niveau 2</button>
+                    </div>
+                </div>
+                
+                <div class="log-area">
+                    <h3 class="log-title">Journal de Bord</h3>
+                    <div class="log-entries" id="game-log">
+                        <div class="log-entry">Bienvenue dans NEON ARCHITECT — Q-Productivity!</div>
+                        <div class="log-entry">Commencez par récolter du bois et de la pierre.</div>
+                        <div class="log-entry">Utilisez ces ressources pour fabriquer des outils dans l'onglet Production.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="production-area">
+                <h2 class="harvest-title">Production Automatisée</h2>
+                <div id="automation-status">
+                    <p>Aucune production automatisée pour le moment. Débloquez des travailleurs dans l'onglet Technologies.</p>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="auto-progress" style="width: 0%;"></div>
+                </div>
+                <p id="auto-output">Production: 0 unités/min</p>
+            </div>
+        </div>
+        
+        <!-- Onglet Production -->
+        <div id="production-tab" class="tab-content">
+            <div class="harvest-area">
+                <h2 class="harvest-title">Crafting d'Outils</h2>
+                <div class="crafting-recipes">
+                    <div class="recipe">
+                        <div class="recipe-name">Hache</div>
+                        <div class="recipe-cost">
+                            <span>Bois: 10</span>
+                            <span>Pierre: 5</span>
+                        </div>
+                        <button class="craft-button" id="craft-axe" data-recipe="axe">Fabriquer</button>
+                    </div>
+                    <div class="recipe">
+                        <div class="recipe-name">Pioche</div>
+                        <div class="recipe-cost">
+                            <span>Bois: 10</span>
+                            <span>Pierre: 10</span>
+                        </div>
+                        <button class="craft-button" id="craft-pickaxe" data-recipe="pickaxe">Fabriquer</button>
+                    </div>
+                    <div class="recipe">
+                        <div class="recipe-name">Panier</div>
+                        <div class="recipe-cost">
+                            <span>Bois: 15</span>
+                            <span>Herbes: 5</span>
+                        </div>
+                        <button class="craft-button" id="craft-basket" data-recipe="basket" disabled>Débloquer au niveau 2</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="production-area">
+                <h2 class="harvest-title">Crafting de Ressources</h2>
+                <div class="crafting-recipes">
+                    <div class="recipe">
+                        <div class="recipe-name">Planches</div>
+                        <div class="recipe-cost">
+                            <span>Bois: 5</span>
+                        </div>
+                        <div class="recipe-output">→ 2 Planches</div>
+                        <button class="craft-button" id="craft-planks" data-recipe="planks">Fabriquer</button>
+                    </div>
+                    <div class="recipe">
+                        <div class="recipe-name">Barres de Métal</div>
+                        <div class="recipe-cost">
+                            <span>Minerai: 5</span>
+                        </div>
+                        <div class="recipe-output">→ 1 Barre de Métal</div>
+                        <button class="craft-button" id="craft-metal" data-recipe="metal" disabled>Débloquer au niveau 3</button>
+                    </div>
+                </div>
+                
+                <h3 class="harvest-title" style="margin-top: 30px;">File d'Auto-Crafting</h3>
+                <div id="crafting-queue">
+                    <p>Aucun craft en file d'attente</p>
+                </div>
+                <button class="btn btn-secondary" id="clear-queue" style="margin-top: 10px;">Vider la file</button>
+            </div>
+        </div>
+        
+        <!-- Onglet Technologies -->
+        <div id="tech-tree-tab" class="tab-content">
+            <div class="tech-tree-area">
+                <h2 class="harvest-title">Arbre de Technologies Quantiques</h2>
+                <div class="tech-tree">
+                    <!-- Les nœuds seront générés par JavaScript -->
+                </div>
+                <div class="tech-connections">
+                    <svg width="100%" height="100%">
+                        <!-- Les connexions seront générées par JavaScript -->
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Onglet Travailleurs -->
+        <div id="workers-tab" class="tab-content">
+            <div class="workers-area">
+                <h2 class="harvest-title">Travailleurs Automatisés</h2>
+                <div class="workers-list">
+                    <!-- Les travailleurs seront générés par JavaScript -->
+                </div>
+                <div style="margin-top: 30px;">
+                    <h3>Énergie des Travailleurs</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="worker-energy" style="width: 100%;"></div>
+                    </div>
+                    <p id="energy-text">Énergie: 100/100</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Onglet Améliorations -->
+        <div id="upgrades-tab" class="tab-content">
+            <div class="upgrades-area">
+                <h2 class="harvest-title">Améliorations Permanentes</h2>
+                <div class="upgrades-list">
+                    <!-- Les améliorations seront générées par JavaScript -->
+                </div>
+                <div style="margin-top: 30px;">
+                    <h3>Points d'Amélioration</h3>
+                    <div class="resource-item" style="display: inline-flex;">
+                        <div class="resource-icon" style="background: var(--primary);">⭐</div>
+                        <span id="upgrade-points">2</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Onglet Quêtes -->
+        <div id="quests-tab" class="tab-content">
+            <div class="quests-area">
+                <h2 class="harvest-title">Quêtes & Objectifs</h2>
+                <div class="quests-list">
+                    <!-- Les quêtes seront générées par JavaScript -->
+                </div>
+                <div style="margin-top: 30px;">
+                    <h3>Prochaine Récompense</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="quest-progress" style="width: 0%;"></div>
+                    </div>
+                    <p id="next-reward">Objectif: 0/10 ressources récoltées</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Onglet Marché -->
+        <div id="market-tab" class="tab-content">
+            <div class="market-area">
+                <h2 class="harvest-title">Marché Dynamique</h2>
+                <div class="market-items">
+                    <!-- Les items du marché seront générés par JavaScript -->
+                </div>
+                <div style="margin-top: 30px;">
+                    <h3>Vos Offres</h3>
+                    <div id="player-offers">
+                        <p>Aucune offre active</p>
+                    </div>
+                    <button class="btn btn-secondary" id="refresh-market" style="margin-top: 10px;">Actualiser le Marché</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Onglet Succès -->
+        <div id="achievements-tab" class="tab-content">
+            <div class="achievements-area">
+                <h2 class="harvest-title">Succès & Récompenses</h2>
+                <div class="achievements-list">
+                    <!-- Les succès seront générés par JavaScript -->
+                </div>
+                <div style="margin-top: 30px;">
+                    <h3>Progression Globale</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="global-progress" style="width: 5%;"></div>
+                    </div>
+                    <p id="global-progress-text">5% des succès débloqués</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Notification -->
+        <div id="notification" class="notification">
+            <div id="notification-message">Notification</div>
+        </div>
+    </div>
+
+    <script>
+        // État du jeu
+        const gameState = {
+            resources: {
+                wood: 100,
+                stone: 50,
+                ore: 10,
+                herbs: 20,
+                planks: 0,
+                metal: 0,
+                cloth: 0,
+                rope: 0,
+                coins: 150
+            },
+            tools: {
+                axe: 0,
+                pickaxe: 0,
+                basket: 0
+            },
+            player: {
+                level: 1,
+                xp: 0,
+                xpToNextLevel: 100,
+                upgradePoints: 2,
+                energy: 100,
+                maxEnergy: 100
+            },
+            nodes: {
+                wood: { count: 5, max: 5, respawnTime: 5000 },
+                stone: { count: 5, max: 5, respawnTime: 6000 },
+                ore: { count: 3, max: 3, respawnTime: 10000 },
+                herbs: { count: 4, max: 4, respawnTime: 8000 }
+            },
+            techTree: {
+                nodes: [
+                    { id: 1, name: "Récolte Avancée", description: "Débloque la récolte d'herbes", cost: 50, unlocked: false, dependencies: [], position: { x: 0, y: 0 } },
+                    { id: 2, name: "Mine", description: "Débloque la récolte de minerai", cost: 100, unlocked: false, dependencies: [], position: { x: 1, y: 0 } },
+                    { id: 3, name: "Apprenti", description: "Débloque un travailleur basique", cost: 150, unlocked: false, dependencies: [1], position: { x: 0, y: 1 } },
+                    { id: 4, name: "Forge", description: "Débloque la fabrication de métal", cost: 200, unlocked: false, dependencies: [2], position: { x: 1, y: 1 } },
+                    { id: 5, name: "Automatisation", description: "Débloque la production automatique", cost: 300, unlocked: false, dependencies: [3, 4], position: { x: 0.5, y: 2 } }
+                ],
+                unlocked: []
+            },
+            workers: [
+                { id: 1, name: "Apprenti Bûcheron", type: "wood", production: 1, cost: 100, unlocked: false, level: 1 },
+                { id: 2, name: "Apprenti Mineur", type: "stone", production: 1, cost: 120, unlocked: false, level: 1 }
+            ],
+            upgrades: [
+                { id: 1, name: "Double Récolte", description: "Chance de récolter 2x ressources", cost: 50, unlocked: false, effect: "doubleHarvest" },
+                { id: 2, name: "Craft Rapide", description: "-20% temps de craft", cost: 75, unlocked: false, effect: "fastCraft" },
+                { id: 3, name: "Énergie Maximale +", description: "+20 énergie max", cost: 100, unlocked: false, effect: "maxEnergy" },
+                { id: 4, name: "Récolte Quantique", description: "Récolte automatique occasionnelle", cost: 200, unlocked: false, effect: "quantumHarvest" }
+            ],
+            quests: [
+                { id: 1, name: "Premiers Pas", description: "Récoltez 10 bois", type: "harvest", target: "wood", amount: 10, reward: { xp: 50, coins: 25 }, completed: false },
+                { id: 2, name: "Outil Essentiel", description: "Fabriquez une hache", type: "craft", target: "axe", amount: 1, reward: { xp: 100, coins: 50 }, completed: false },
+                { id: 3, name: "Explorateur", description: "Débloquez 2 technologies", type: "tech", target: "tech", amount: 2, reward: { xp: 150, coins: 75 }, completed: false }
+            ],
+            achievements: [
+                { id: 1, name: "Nouveau Architecte", description: "Atteindre le niveau 5", type: "level", target: 5, reward: "Points d'amélioration", unlocked: false },
+                { id: 2, name: "Collectionneur", description: "Posséder 500 ressources au total", type: "resources", target: 500, reward: "Récolte +10%", unlocked: false },
+                { id: 3, name: "Artisan", description: "Fabriquer 10 objets", type: "craft", target: 10, reward: "Craft +15%", unlocked: false },
+                { id: 4, name: "Quantique", description: "Débloquer 5 technologies", type: "tech", target: 5, reward: "Productivité +20%", unlocked: false }
+            ],
+            market: {
+                items: [
+                    { id: 1, name: "Bois", basePrice: 5, currentPrice: 5, trend: 0, fluctuation: 0.2 },
+                    { id: 2, name: "Pierre", basePrice: 8, currentPrice: 8, trend: 0, fluctuation: 0.25 },
+                    { id: 3, name: "Planches", basePrice: 15, currentPrice: 15, trend: 0, fluctuation: 0.3 },
+                    { id: 4, name: "Métal", basePrice: 30, currentPrice: 30, trend: 0, fluctuation: 0.4 }
+                ],
+                lastUpdate: Date.now()
+            },
+            craftingQueue: [],
+            automation: {
+                active: false,
+                progress: 0,
+                speed: 1,
+                output: 0
+            },
+            gameLog: [
+                { message: "Bienvenue dans NEON ARCHITECT — Q-Productivity!", type: "info" },
+                { message: "Commencez par récolter du bois et de la pierre.", type: "info" },
+                { message: "Utilisez ces ressources pour fabriquer des outils dans l'onglet Production.", type: "info" }
+            ],
+            stats: {
+                resourcesHarvested: 0,
+                itemsCrafted: 0,
+                technologiesUnlocked: 0,
+                workersHired: 0
+            }
+        };
+
+        // Système de particules
+        class ParticlesSystem {
+            constructor() {
+                this.canvas = document.getElementById('particles');
+                this.ctx = this.canvas.getContext('2d');
+                this.particles = [];
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                this.init();
+                this.animate();
+            }
+            
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+            
+            init() {
+                // Créer des particules initiales
+                for (let i = 0; i < 50; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        size: Math.random() * 2 + 1,
+                        speedX: Math.random() * 0.5 - 0.25,
+                        speedY: Math.random() * 0.5 - 0.25,
+                        color: i % 3 === 0 ? 'rgba(0, 243, 255, 0.5)' : 
+                               i % 3 === 1 ? 'rgba(255, 0, 255, 0.5)' : 
+                               'rgba(0, 255, 157, 0.5)'
+                    });
+                }
+            }
+            
+            animate() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                // Mettre à jour et dessiner les particules
+                for (let particle of this.particles) {
+                    particle.x += particle.speedX;
+                    particle.y += particle.speedY;
+                    
+                    // Rebond sur les bords
+                    if (particle.x < 0 || particle.x > this.canvas.width) particle.speedX *= -1;
+                    if (particle.y < 0 || particle.y > this.canvas.height) particle.speedY *= -1;
+                    
+                    // Dessiner la particule
+                    this.ctx.beginPath();
+                    this.ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                    this.ctx.fillStyle = particle.color;
+                    this.ctx.fill();
+                }
+                
+                requestAnimationFrame(() => this.animate());
+            }
+            
+            addParticles(x, y, count = 5) {
+                for (let i = 0; i < count; i++) {
+                    this.particles.push({
+                        x: x,
+                        y: y,
+                        size: Math.random() * 3 + 1,
+                        speedX: Math.random() * 2 - 1,
+                        speedY: Math.random() * 2 - 1,
+                        color: 'rgba(0, 243, 255, 0.8)',
+                        life: 100
+                    });
+                }
+            }
+        }
+
+        // Système de notifications
+        class NotificationSystem {
+            constructor() {
+                this.notification = document.getElementById('notification');
+                this.message = document.getElementById('notification-message');
+            }
+            
+            show(message, type = 'info', duration = 3000) {
+                this.message.textContent = message;
+                this.notification.className = 'notification ' + type;
+                this.notification.classList.add('show');
+                
+                setTimeout(() => {
+                    this.notification.classList.remove('show');
+                }, duration);
+            }
+        }
+
+        // Gestionnaire de jeu principal
+        class GameManager {
+            constructor() {
+                this.particles = new ParticlesSystem();
+                this.notifications = new NotificationSystem();
+                this.initEventListeners();
+                this.loadGame();
+                this.updateUI();
+                this.initTechTree();
+                this.initWorkers();
+                this.initUpgrades();
+                this.initQuests();
+                this.initAchievements();
+                this.initMarket();
+                this.gameLoop();
+            }
+            
+            initEventListeners() {
+                // Onglets
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        const tabId = e.target.getAttribute('data-tab');
+                        this.switchTab(tabId);
+                    });
+                });
+                
+                // Boutons de récolte
+                document.getElementById('harvest-wood').addEventListener('click', () => this.harvestResource('wood'));
+                document.getElementById('harvest-stone').addEventListener('click', () => this.harvestResource('stone'));
+                document.getElementById('harvest-ore').addEventListener('click', () => this.harvestResource('ore'));
+                document.getElementById('harvest-herbs').addEventListener('click', () => this.harvestResource('herbs'));
+                
+                // Boutons de craft
+                document.getElementById('craft-axe').addEventListener('click', () => this.craftItem('axe'));
+                document.getElementById('craft-pickaxe').addEventListener('click', () => this.craftItem('pickaxe'));
+                document.getElementById('craft-basket').addEventListener('click', () => this.craftItem('basket'));
+                document.getElementById('craft-planks').addEventListener('click', () => this.craftItem('planks'));
+                document.getElementById('craft-metal').addEventListener('click', () => this.craftItem('metal'));
+                
+                // Boutons divers
+                document.getElementById('clear-queue').addEventListener('click', () => this.clearCraftingQueue());
+                document.getElementById('refresh-market').addEventListener('click', () => this.updateMarket());
+            }
+            
+            switchTab(tabId) {
+                // Désactiver tous les onglets
+                document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                
+                // Activer l'onglet sélectionné
+                document.querySelector(`.tab[data-tab="${tabId}"]`).classList.add('active');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+            }
+            
+            harvestResource(resource) {
+                // Vérifier si le joueur a assez d'énergie
+                if (gameState.player.energy < 5) {
+                    this.notifications.show("Pas assez d'énergie !", "error");
+                    return;
+                }
+                
+                // Vérifier si la ressource est disponible
+                if (gameState.nodes[resource].count <= 0) {
+                    this.notifications.show(`${resource} épuisée ! Attendez qu'elle repousse.`, "warning");
+                    return;
+                }
+                
+                // Vérifier les prérequis de niveau
+                if (resource === 'herbs' && gameState.player.level < 2) {
+                    this.notifications.show("Débloquez au niveau 2", "error");
+                    return;
+                }
+                
+                if (resource === 'ore' && gameState.player.level < 3) {
+                    this.notifications.show("Débloquez au niveau 3", "error");
+                    return;
+                }
+                
+                // Calculer la quantité récoltée
+                let harvestedAmount = 1;
+                
+                // Bonus d'outils
+                if (resource === 'wood' && gameState.tools.axe > 0) {
+                    harvestedAmount += gameState.tools.axe;
+                }
+                if (resource === 'stone' && gameState.tools.pickaxe > 0) {
+                    harvestedAmount += gameState.tools.pickaxe;
+                }
+                if (resource === 'herbs' && gameState.tools.basket > 0) {
+                    harvestedAmount += gameState.tools.basket;
+                }
+                
+                // Chance de double récolte
+                if (Math.random() < 0.1) { // 10% de chance
+                    harvestedAmount *= 2;
+                    this.notifications.show("Double récolte !", "success");
+                }
+                
+                // Mettre à jour les ressources
+                gameState.resources[resource] += harvestedAmount;
+                gameState.nodes[resource].count--;
+                gameState.player.energy -= 5;
+                gameState.stats.resourcesHarvested += harvestedAmount;
+                
+                // Ajouter de l'XP
+                this.addXP(5 * harvestedAmount);
+                
+                // Mettre à jour le log
+                this.addLog(`Récolté ${harvestedAmount} ${resource}`, "success");
+                
+                // Mettre à jour l'UI
+                this.updateUI();
+                
+                // Vérifier les quêtes
+                this.checkQuests();
+                
+                // Vérifier les succès
+                this.checkAchievements();
+                
+                // Planifier le respawn
+                setTimeout(() => {
+                    gameState.nodes[resource].count = Math.min(
+                        gameState.nodes[resource].count + 1,
+                        gameState.nodes[resource].max
+                    );
+                    this.updateUI();
+                }, gameState.nodes[resource].respawnTime);
+                
+                // Effet de particules
+                const button = document.getElementById(`harvest-${resource}`);
+                const rect = button.getBoundingClientRect();
+                this.particles.addParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
+            }
+            
+            craftItem(item) {
+                const recipes = {
+                    axe: { wood: 10, stone: 5, output: 'axe' },
+                    pickaxe: { wood: 10, stone: 10, output: 'pickaxe' },
+                    basket: { wood: 15, herbs: 5, output: 'basket' },
+                    planks: { wood: 5, output: 'planks', amount: 2 },
+                    metal: { ore: 5, output: 'metal', amount: 1 }
+                };
+                
+                const recipe = recipes[item];
+                if (!recipe) return;
+                
+                // Vérifier les prérequis
+                if (item === 'basket' && gameState.player.level < 2) {
+                    this.notifications.show("Débloquez au niveau 2", "error");
+                    return;
+                }
+                
+                if (item === 'metal' && gameState.player.level < 3) {
+                    this.notifications.show("Débloquez au niveau 3", "error");
+                    return;
+                }
+                
+                // Vérifier les ressources
+                for (const [resource, cost] of Object.entries(recipe)) {
+                    if (resource !== 'output' && resource !== 'amount') {
+                        if (gameState.resources[resource] < cost) {
+                            this.notifications.show(`Pas assez de ${resource} !`, "error");
+                            return;
+                        }
+                    }
+                }
+                
+                // Consommer les ressources
+                for (const [resource, cost] of Object.entries(recipe)) {
+                    if (resource !== 'output' && resource !== 'amount') {
+                        gameState.resources[resource] -= cost;
+                    }
+                }
+                
+                // Ajouter l'item crafté
+                if (recipe.output === 'axe' || recipe.output === 'pickaxe' || recipe.output === 'basket') {
+                    gameState.tools[recipe.output]++;
+                } else {
+                    const amount = recipe.amount || 1;
+                    gameState.resources[recipe.output] += amount;
+                }
+                
+                // Ajouter de l'XP
+                this.addXP(10);
+                gameState.stats.itemsCrafted++;
+                
+                // Mettre à jour le log
+                this.addLog(`${item} fabriqué avec succès`, "success");
+                
+                // Mettre à jour l'UI
+                this.updateUI();
+                
+                // Vérifier les quêtes
+                this.checkQuests();
+                
+                // Vérifier les succès
+                this.checkAchievements();
+                
+                // Effet de particules
+                const button = document.getElementById(`craft-${item}`);
+                const rect = button.getBoundingClientRect();
+                this.particles.addParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 15);
+            }
+            
+            addXP(amount) {
+                gameState.player.xp += amount;
+                
+                // Monter de niveau
+                while (gameState.player.xp >= gameState.player.xpToNextLevel) {
+                    gameState.player.xp -= gameState.player.xpToNextLevel;
+                    gameState.player.level++;
+                    gameState.player.xpToNextLevel = Math.floor(gameState.player.xpToNextLevel * 1.5);
+                    gameState.player.upgradePoints++;
+                    gameState.player.energy = gameState.player.maxEnergy;
+                    
+                    // Débloquer des fonctionnalités
+                    if (gameState.player.level >= 2) {
+                        document.getElementById('harvest-herbs').disabled = false;
+                        document.getElementById('craft-basket').disabled = false;
+                    }
+                    
+                    if (gameState.player.level >= 3) {
+                        document.getElementById('harvest-ore').disabled = false;
+                        document.getElementById('craft-metal').disabled = false;
+                    }
+                    
+                    this.notifications.show(`Niveau ${gameState.player.level} atteint !`, "success");
+                    this.addLog(`Niveau ${gameState.player.level} atteint ! +1 point d'amélioration`, "success");
+                }
+                
+                this.updateUI();
+            }
+            
+            updateUI() {
+                // Mettre à jour les ressources
+                document.getElementById('wood-count').textContent = gameState.resources.wood;
+                document.getElementById('stone-count').textContent = gameState.resources.stone;
+                document.getElementById('ore-count').textContent = gameState.resources.ore;
+                document.getElementById('herbs-count').textContent = gameState.resources.herbs;
+                document.getElementById('coins-count').textContent = gameState.resources.coins;
+                
+                // Mettre à jour les nœuds de récolte
+                document.getElementById('wood-node-count').textContent = `Arbres: ${gameState.nodes.wood.count}/${gameState.nodes.wood.max}`;
+                document.getElementById('stone-node-count').textContent = `Rochers: ${gameState.nodes.stone.count}/${gameState.nodes.stone.max}`;
+                document.getElementById('ore-node-count').textContent = `Veines: ${gameState.nodes.ore.count}/${gameState.nodes.ore.max}`;
+                document.getElementById('herbs-node-count').textContent = `Herbes: ${gameState.nodes.herbs.count}/${gameState.nodes.herbs.max}`;
+                
+                // Mettre à jour le niveau et XP
+                document.getElementById('player-level').textContent = gameState.player.level;
+                const xpPercent = (gameState.player.xp / gameState.player.xpToNextLevel) * 100;
+                document.getElementById('xp-fill').style.width = `${xpPercent}%`;
+                document.getElementById('xp-text').textContent = `${gameState.player.xp}/${gameState.player.xpToNextLevel} XP`;
+                
+                // Mettre à jour l'énergie
+                const energyPercent = (gameState.player.energy / gameState.player.maxEnergy) * 100;
+                document.getElementById('worker-energy').style.width = `${energyPercent}%`;
+                document.getElementById('energy-text').textContent = `Énergie: ${gameState.player.energy}/${gameState.player.maxEnergy}`;
+                
+                // Mettre à jour les points d'amélioration
+                document.getElementById('upgrade-points').textContent = gameState.player.upgradePoints;
+                
+                // Mettre à jour le journal
+                this.updateLog();
+            }
+            
+            updateLog() {
+                const logContainer = document.getElementById('game-log');
+                logContainer.innerHTML = '';
+                
+                // Afficher les 10 derniers messages
+                const recentLogs = gameState.gameLog.slice(-10);
+                recentLogs.forEach(log => {
+                    const logEntry = document.createElement('div');
+                    logEntry.className = `log-entry ${log.type}`;
+                    logEntry.textContent = log.message;
+                    logContainer.appendChild(logEntry);
+                });
+                
+                // Faire défiler vers le bas
+                logContainer.scrollTop = logContainer.scrollHeight;
+            }
+            
+            addLog(message, type = 'info') {
+                gameState.gameLog.push({ message, type, timestamp: Date.now() });
+                this.updateLog();
+            }
+            
+            initTechTree() {
+                const container = document.querySelector('.tech-tree');
+                container.innerHTML = '';
+                
+                gameState.techTree.nodes.forEach(node => {
+                    const nodeElement = document.createElement('div');
+                    nodeElement.className = 'tech-node';
+                    nodeElement.dataset.id = node.id;
+                    
+                    // Déterminer l'état du nœud
+                    if (gameState.techTree.unlocked.includes(node.id)) {
+                        nodeElement.classList.add('unlocked');
+                    } else if (this.canUnlockTech(node)) {
+                        nodeElement.classList.add('available');
+                    } else {
+                        nodeElement.classList.add('locked');
+                    }
+                    
+                    nodeElement.innerHTML = `
+                        <div style="font-weight: bold; margin-bottom: 5px;">${node.name}</div>
+                        <div style="font-size: 12px; margin-bottom: 10px;">${node.description}</div>
+                        <div style="color: var(--accent);">${node.cost} ⭐</div>
+                    `;
+                    
+                    nodeElement.addEventListener('click', () => this.unlockTech(node.id));
+                    container.appendChild(nodeElement);
+                });
+            }
+            
+            canUnlockTech(node) {
+                // Vérifier les dépendances
+                const depsMet = node.dependencies.every(dep => gameState.techTree.unlocked.includes(dep));
+                // Vérifier les points de technologie (utilise les points d'amélioration pour l'exemple)
+                const hasPoints = gameState.player.upgradePoints >= 1;
+                // Vérifier si déjà débloqué
+                const notUnlocked = !gameState.techTree.unlocked.includes(node.id);
+                
+                return depsMet && hasPoints && notUnlocked;
+            }
+            
+            unlockTech(techId) {
+                const tech = gameState.techTree.nodes.find(n => n.id === techId);
+                if (!tech) return;
+                
+                if (!this.canUnlockTech(tech)) {
+                    this.notifications.show("Prérequis non remplis", "error");
+                    return;
+                }
+                
+                // Consommer les points d'amélioration
+                gameState.player.upgradePoints--;
+                
+                // Débloquer la technologie
+                gameState.techTree.unlocked.push(techId);
+                tech.unlocked = true;
+                
+                // Appliquer les effets
+                switch (techId) {
+                    case 1: // Récolte Avancée
+                        this.notifications.show("Herbes débloquées !", "success");
+                        break;
+                    case 2: // Mine
+                        this.notifications.show("Mine débloquée !", "success");
+                        break;
+                    case 3: // Apprenti
+                        this.notifications.show("Apprenti débloqué !", "success");
+                        break;
+                    case 4: // Forge
+                        this.notifications.show("Forge débloquée !", "success");
+                        break;
+                    case 5: // Automatisation
+                        gameState.automation.active = true;
+                        this.notifications.show("Automatisation débloquée !", "success");
+                        break;
+                }
+                
+                gameState.stats.technologiesUnlocked++;
+                this.addLog(`Technologie "${tech.name}" débloquée`, "success");
+                this.initTechTree();
+                this.updateUI();
+                this.checkQuests();
+                this.checkAchievements();
+            }
+            
+            initWorkers() {
+                const container = document.querySelector('.workers-list');
+                container.innerHTML = '';
+                
+                gameState.workers.forEach(worker => {
+                    const workerElement = document.createElement('div');
+                    workerElement.className = 'worker';
+                    
+                    workerElement.innerHTML = `
+                        <div class="worker-name">${worker.name}</div>
+                        <div class="worker-type">Type: ${worker.type}</div>
+                        <div class="worker-production">Production: ${worker.production}/sec</div>
+                        <div style="margin-top: 10px;">
+                            ${worker.unlocked ? 
+                                `<div style="color: var(--success);">✓ Débloqué</div>` : 
+                                `<button class="btn btn-primary" style="width: 100%;" data-worker-id="${worker.id}">Débloquer (${worker.cost} pièces)</button>`
+                            }
+                        </div>
+                    `;
+                    
+                    if (!worker.unlocked) {
+                        const button = workerElement.querySelector('button');
+                        button.addEventListener('click', () => this.unlockWorker(worker.id));
+                    }
+                    
+                    container.appendChild(workerElement);
+                });
+            }
+            
+            unlockWorker(workerId) {
+                const worker = gameState.workers.find(w => w.id === workerId);
+                if (!worker) return;
+                
+                if (gameState.resources.coins < worker.cost) {
+                    this.notifications.show("Pas assez de pièces !", "error");
+                    return;
+                }
+                
+                gameState.resources.coins -= worker.cost;
+                worker.unlocked = true;
+                gameState.stats.workersHired++;
+                
+                this.notifications.show(`${worker.name} embauché !`, "success");
+                this.addLog(`${worker.name} embauché`, "success");
+                
+                this.initWorkers();
+                this.updateUI();
+            }
+            
+            initUpgrades() {
+                const container = document.querySelector('.upgrades-list');
+                container.innerHTML = '';
+                
+                gameState.upgrades.forEach(upgrade => {
+                    const upgradeElement = document.createElement('div');
+                    upgradeElement.className = 'upgrade';
+                    
+                    upgradeElement.innerHTML = `
+                        <div class="upgrade-name">${upgrade.name}</div>
+                        <div class="upgrade-description">${upgrade.description}</div>
+                        <div style="color: var(--accent); margin-bottom: 10px;">${upgrade.cost} ⭐</div>
+                        ${upgrade.unlocked ? 
+                            `<div style="color: var(--success);">✓ Acheté</div>` : 
+                            `<button class="btn btn-primary" style="width: 100%;" data-upgrade-id="${upgrade.id}">Acheter</button>`
+                        }
+                    `;
+                    
+                    if (!upgrade.unlocked) {
+                        const button = upgradeElement.querySelector('button');
+                        button.addEventListener('click', () => this.buyUpgrade(upgrade.id));
+                    }
+                    
+                    container.appendChild(upgradeElement);
+                });
+            }
+            
+            buyUpgrade(upgradeId) {
+                const upgrade = gameState.upgrades.find(u => u.id === upgradeId);
+                if (!upgrade) return;
+                
+                if (gameState.player.upgradePoints < 1) {
+                    this.notifications.show("Pas assez de points d'amélioration !", "error");
+                    return;
+                }
+                
+                gameState.player.upgradePoints--;
+                upgrade.unlocked = true;
+                
+                // Appliquer l'effet
+                switch (upgrade.effect) {
+                    case 'maxEnergy':
+                        gameState.player.maxEnergy += 20;
+                        gameState.player.energy = gameState.player.maxEnergy;
+                        break;
+                    case 'doubleHarvest':
+                        // L'effet est appliqué dans harvestResource
+                        break;
+                }
+                
+                this.notifications.show(`${upgrade.name} acheté !`, "success");
+                this.addLog(`Amélioration "${upgrade.name}" achetée`, "success");
+                
+                this.initUpgrades();
+                this.updateUI();
+            }
+            
+            initQuests() {
+                const container = document.querySelector('.quests-list');
+                container.innerHTML = '';
+                
+                gameState.quests.forEach(quest => {
+                    const questElement = document.createElement('div');
+                    questElement.className = `quest ${quest.completed ? 'completed' : ''}`;
+                    
+                    let progress = 0;
+                    let target = quest.amount;
+                    
+                    switch (quest.type) {
+                        case 'harvest':
+                            progress = Math.min(gameState.stats.resourcesHarvested, target);
+                            break;
+                        case 'craft':
+                            progress = Math.min(gameState.stats.itemsCrafted, target);
+                            break;
+                        case 'tech':
+                            progress = Math.min(gameState.stats.technologiesUnlocked, target);
+                            break;
+                    }
+                    
+                    const progressPercent = (progress / target) * 100;
+                    
+                    questElement.innerHTML = `
+                        <div class="quest-name">${quest.name}</div>
+                        <div class="quest-description">${quest.description}</div>
+                        <div class="progress-bar" style="margin: 10px 0;">
+                            <div class="progress-fill" style="width: ${progressPercent}%;"></div>
+                        </div>
+                        <div class="quest-reward">Récompense: ${quest.reward.xp} XP, ${quest.reward.coins} pièces</div>
+                        ${quest.completed ? '<div style="color: var(--success); margin-top: 5px;">✓ Terminée</div>' : ''}
+                    `;
+                    
+                    container.appendChild(questElement);
+                });
+                
+                // Mettre à jour la progression des quêtes
+                const totalQuests = gameState.quests.length;
+                const completedQuests = gameState.quests.filter(q => q.completed).length;
+                const questProgressPercent = (completedQuests / totalQuests) * 100;
+                
+                document.getElementById('quest-progress').style.width = `${questProgressPercent}%`;
+                document.getElementById('next-reward').textContent = `Quêtes: ${completedQuests}/${totalQuests}`;
+            }
+            
+            checkQuests() {
+                gameState.quests.forEach(quest => {
+                    if (quest.completed) return;
+                    
+                    let completed = false;
+                    
+                    switch (quest.type) {
+                        case 'harvest':
+                            completed = gameState.stats.resourcesHarvested >= quest.amount;
+                            break;
+                        case 'craft':
+                            completed = gameState.stats.itemsCrafted >= quest.amount;
+                            break;
+                        case 'tech':
+                            completed = gameState.stats.technologiesUnlocked >= quest.amount;
+                            break;
+                    }
+                    
+                    if (completed) {
+                        quest.completed = true;
+                        
+                        // Donner la récompense
+                        this.addXP(quest.reward.xp);
+                        gameState.resources.coins += quest.reward.coins;
+                        
+                        this.notifications.show(`Quête "${quest.name}" terminée !`, "success");
+                        this.addLog(`Quête "${quest.name}" terminée. Récompense: ${quest.reward.xp} XP, ${quest.reward.coins} pièces`, "success");
+                        
+                        this.initQuests();
+                        this.updateUI();
+                    }
+                });
+            }
+            
+            initAchievements() {
+                const container = document.querySelector('.achievements-list');
+                container.innerHTML = '';
+                
+                gameState.achievements.forEach(achievement => {
+                    const achievementElement = document.createElement('div');
+                    achievementElement.className = `achievement ${achievement.unlocked ? 'unlocked' : 'achievement-locked'}`;
+                    
+                    let progress = 0;
+                    let target = achievement.target;
+                    
+                    switch (achievement.type) {
+                        case 'level':
+                            progress = Math.min(gameState.player.level, target);
+                            break;
+                        case 'resources':
+                            progress = Math.min(
+                                Object.values(gameState.resources).reduce((a, b) => a + b, 0),
+                                target
+                            );
+                            break;
+                        case 'craft':
+                            progress = Math.min(gameState.stats.itemsCrafted, target);
+                            break;
+                        case 'tech':
+                            progress = Math.min(gameState.stats.technologiesUnlocked, target);
+                            break;
+                    }
+                    
+                    const progressPercent = (progress / target) * 100;
+                    
+                    achievementElement.innerHTML = `
+                        <div class="achievement-name">${achievement.name}</div>
+                        <div class="achievement-description">${achievement.description}</div>
+                        <div class="progress-bar" style="margin: 10px 0;">
+                            <div class="progress-fill" style="width: ${progressPercent}%;"></div>
+                        </div>
+                        <div class="achievement-reward">Récompense: ${achievement.reward}</div>
+                        ${achievement.unlocked ? '<div style="color: var(--success); margin-top: 5px;">✓ Débloqué</div>' : ''}
+                    `;
+                    
+                    container.appendChild(achievementElement);
+                });
+                
+                // Mettre à jour la progression globale
+                const totalAchievements = gameState.achievements.length;
+                const unlockedAchievements = gameState.achievements.filter(a => a.unlocked).length;
+                const globalProgressPercent = (unlockedAchievements / totalAchievements) * 100;
+                
+                document.getElementById('global-progress').style.width = `${globalProgressPercent}%`;
+                document.getElementById('global-progress-text').textContent = `${Math.round(globalProgressPercent)}% des succès débloqués`;
+            }
+            
+            checkAchievements() {
+                gameState.achievements.forEach(achievement => {
+                    if (achievement.unlocked) return;
+                    
+                    let unlocked = false;
+                    
+                    switch (achievement.type) {
+                        case 'level':
+                            unlocked = gameState.player.level >= achievement.target;
+                            break;
+                        case 'resources':
+                            unlocked = Object.values(gameState.resources).reduce((a, b) => a + b, 0) >= achievement.target;
+                            break;
+                        case 'craft':
+                            unlocked = gameState.stats.itemsCrafted >= achievement.target;
+                            break;
+                        case 'tech':
+                            unlocked = gameState.stats.technologiesUnlocked >= achievement.target;
+                            break;
+                    }
+                    
+                    if (unlocked) {
+                        achievement.unlocked = true;
+                        this.notifications.show(`Succès "${achievement.name}" débloqué !`, "success");
+                        this.addLog(`Succès "${achievement.name}" débloqué. Récompense: ${achievement.reward}`, "success");
+                        this.initAchievements();
+                    }
+                });
+            }
+            
+            initMarket() {
+                const container = document.querySelector('.market-items');
+                container.innerHTML = '';
+                
+                gameState.market.items.forEach(item => {
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'market-item';
+                    
+                    // Générer une tendance aléatoire
+                    const change = (Math.random() - 0.5) * 2 * item.fluctuation;
+                    item.trend = change;
+                    item.currentPrice = Math.max(1, Math.round(item.basePrice * (1 + change)));
+                    
+                    const trendIcon = item.trend > 0 ? '↗' : '↘';
+                    const trendClass = item.trend > 0 ? 'trend-up' : 'trend-down';
+                    
+                    itemElement.innerHTML = `
+                        <div style="font-weight: bold; margin-bottom: 5px;">${item.name}</div>
+                        <div class="market-price">${item.currentPrice} pièces</div>
+                        <div class="market-trend ${trendClass}">
+                            ${trendIcon} ${Math.abs(item.trend * 100).toFixed(1)}%
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <button class="btn btn-primary" style="width: 100%;" data-item-id="${item.id}">Vendre 1</button>
+                        </div>
+                    `;
+                    
+                    const button = itemElement.querySelector('button');
+                    button.addEventListener('click', () => this.sellItem(item.id));
+                    
+                    container.appendChild(itemElement);
+                });
+            }
+            
+            updateMarket() {
+                // Mettre à jour les prix
+                gameState.market.items.forEach(item => {
+                    // Prix basé sur l'offre et la demande simulée
+                    const demand = Math.random() * 0.4 - 0.2; // -20% à +20%
+                    item.trend = demand;
+                    item.currentPrice = Math.max(1, Math.round(item.basePrice * (1 + demand)));
+                });
+                
+                gameState.market.lastUpdate = Date.now();
+                this.initMarket();
+                this.notifications.show("Marché actualisé !", "info");
+            }
+            
+            sellItem(itemId) {
+                const item = gameState.market.items.find(i => i.id === itemId);
+                if (!item) return;
+                
+                // Trouver la ressource correspondante
+                let resourceName = '';
+                switch (item.name) {
+                    case 'Bois': resourceName = 'wood'; break;
+                    case 'Pierre': resourceName = 'stone'; break;
+                    case 'Planches': resourceName = 'planks'; break;
+                    case 'Métal': resourceName = 'metal'; break;
+                }
+                
+                if (!resourceName || gameState.resources[resourceName] < 1) {
+                    this.notifications.show(`Pas assez de ${resourceName} !`, "error");
+                    return;
+                }
+                
+                // Vendre la ressource
+                gameState.resources[resourceName]--;
+                gameState.resources.coins += item.currentPrice;
+                
+                this.notifications.show(`${item.name} vendu pour ${item.currentPrice} pièces`, "success");
+                this.addLog(`Vente: 1 ${item.name} pour ${item.currentPrice} pièces`, "success");
+                
+                this.updateUI();
+                this.initMarket();
+            }
+            
+            clearCraftingQueue() {
+                gameState.craftingQueue = [];
+                document.getElementById('crafting-queue').innerHTML = '<p>Aucun craft en file d\'attente</p>';
+                this.notifications.show("File de craft vidée", "info");
+            }
+            
+            gameLoop() {
+                // Régénérer l'énergie
+                if (gameState.player.energy < gameState.player.maxEnergy) {
+                    gameState.player.energy = Math.min(
+                        gameState.player.maxEnergy,
+                        gameState.player.energy + 0.1
+                    );
+                }
+                
+                // Production automatisée
+                if (gameState.automation.active) {
+                    gameState.automation.progress += gameState.automation.speed;
+                    
+                    if (gameState.automation.progress >= 100) {
+                        gameState.automation.progress = 0;
+                        gameState.automation.output++;
+                        
+                        // Ajouter des ressources automatiquement
+                        gameState.resources.wood += 1;
+                        gameState.resources.stone += 1;
+                        
+                        this.addLog("Production automatisée: +1 bois, +1 pierre", "info");
+                        this.updateUI();
+                    }
+                    
+                    // Mettre à jour la barre de progression
+                    document.getElementById('auto-progress').style.width = `${gameState.automation.progress}%`;
+                    document.getElementById('auto-output').textContent = `Production: ${gameState.automation.output} unités`;
+                }
+                
+                // Mettre à jour les travailleurs
+                gameState.workers.forEach(worker => {
+                    if (worker.unlocked) {
+                        // Simuler la production des travailleurs
+                        if (Math.random() < 0.01) { // 1% de chance par frame
+                            const resource = worker.type;
+                            gameState.resources[resource] += worker.production;
+                        }
+                    }
+                });
+                
+                // Sauvegarder périodiquement
+                if (Date.now() - (this.lastSave || 0) > 30000) { // Toutes les 30 secondes
+                    this.saveGame();
+                    this.lastSave = Date.now();
+                }
+                
+                requestAnimationFrame(() => this.gameLoop());
+            }
+            
+            saveGame() {
+                try {
+                    localStorage.setItem('neonArchitectSave', JSON.stringify(gameState));
+                    this.addLog("Jeu sauvegardé", "info");
+                } catch (e) {
+                    console.error("Erreur de sauvegarde:", e);
+                }
+            }
+            
+            loadGame() {
+                try {
+                    const saved = localStorage.getItem('neonArchitectSave');
+                    if (saved) {
+                        const savedState = JSON.parse(saved);
+                        
+                        // Fusionner l'état sauvegardé avec l'état par défaut
+                        Object.assign(gameState, savedState);
+                        
+                        this.notifications.show("Jeu chargé avec succès", "success");
+                        this.addLog("Jeu chargé depuis la sauvegarde", "info");
+                    }
+                } catch (e) {
+                    console.error("Erreur de chargement:", e);
+                }
+            }
+        }
+
+        // Initialiser le jeu lorsque la page est chargée
+        document.addEventListener('DOMContentLoaded', () => {
+            window.game = new GameManager();
+        });
+
+        // Ajouter un message de bienvenue dans la console
+        console.log(`
+        ╔═══════════════════════════════════════════════════════════════╗
+        ║      NEON ARCHITECT — Q-Productivity                          ║
+        ║      Jeu chargé avec succès !                                 ║
+        ║      Développé avec HTML5, CSS3 et JavaScript                 ║
+        ║      Thème: High-tech / Futuriste / Quantique                 ║
+        ╚═══════════════════════════════════════════════════════════════╝
+        `);
+    </script>
+</body>
+</html>
